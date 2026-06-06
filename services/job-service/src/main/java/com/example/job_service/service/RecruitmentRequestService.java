@@ -1,7 +1,9 @@
 package com.example.job_service.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -48,6 +50,51 @@ public class RecruitmentRequestService {
         this.userService = userService;
         this.workflowProducer = workflowProducer;
         this.workflowServiceClient = workflowServiceClient;
+    }
+
+    /**
+     * Validate dữ liệu đầu vào của yêu cầu tuyển dụng trước khi lưu.
+     *
+     * @throws IllegalArgumentException nếu dữ liệu không hợp lệ
+     */
+    public void validateRequestInput(CreateRecruitmentRequestDTO dto) {
+        if (dto.getTitle() == null || dto.getTitle().trim().isEmpty()) {
+            throw new IllegalArgumentException("Tiêu đề tuyển dụng không được để trống");
+        }
+        if (dto.getQuantity() == null || dto.getQuantity() <= 0) {
+            throw new IllegalArgumentException("Số lượng tuyển dụng phải lớn hơn 0");
+        }
+        if (dto.getDeadline() != null && dto.getDeadline().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Hạn chót tuyển dụng không được ở quá khứ");
+        }
+    }
+
+    /**
+     * Tạo yêu cầu tuyển dụng: validate đầu vào, lưu xuống DB và xử lý lỗi tầng dữ liệu.
+     * Nếu tầng DB gặp sự cố, giao dịch được rollback và trả về lỗi hệ thống thân thiện.
+     */
+    @Transactional
+    public RecruitmentRequest createRequest(CreateRecruitmentRequestDTO dto) {
+        validateRequestInput(dto);
+        try {
+            RecruitmentRequest rr = new RecruitmentRequest();
+            rr.setTitle(dto.getTitle());
+            rr.setQuantity(dto.getQuantity());
+            rr.setDeadline(dto.getDeadline());
+            rr.setReason(dto.getReason());
+            rr.setSalaryMin(dto.getSalaryMin());
+            rr.setSalaryMax(dto.getSalaryMax());
+            rr.setStatus(RecruitmentRequestStatus.DRAFT);
+            rr.setRequesterId(dto.getRequesterId());
+            rr.setOwnerUserId(dto.getRequesterId());
+            rr.setWorkflowId(dto.getWorkflowId());
+            rr.setDepartmentId(dto.getDepartmentId());
+            rr.setActive(true);
+            return recruitmentRequestRepository.save(rr);
+        } catch (DataAccessException ex) {
+            throw new RuntimeException(
+                    "Đã xảy ra lỗi hệ thống khi lưu yêu cầu tuyển dụng. Vui lòng thử lại sau.", ex);
+        }
     }
 
     @Transactional

@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import com.example.job_service.utils.enums.RecruitmentRequestStatus;
@@ -21,6 +22,9 @@ public class RecruitmentRequest {
 
     private String title;
     private int quantity;
+
+    @Column(name = "deadline")
+    private LocalDate deadline;
 
     @Column(columnDefinition = "TEXT")
     private String reason;

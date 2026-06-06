@@ -36,7 +36,7 @@ public class RecruitmentRequestController {
     public ResponseEntity<RecruitmentRequest> create(@Validated @RequestBody CreateRecruitmentRequestDTO dto) {
         Long requesterId = SecurityUtil.extractEmployeeId();
         dto.setRequesterId(requesterId);
-        return ResponseEntity.ok(recruitmentRequestService.create(dto));
+        return ResponseEntity.ok(recruitmentRequestService.createRequest(dto));
     }
 
     @PostMapping("/submit/{id}")
