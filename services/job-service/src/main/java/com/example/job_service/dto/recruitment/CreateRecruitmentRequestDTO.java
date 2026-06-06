@@ -1,6 +1,7 @@
 package com.example.job_service.dto.recruitment;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.AssertTrue;
@@ -14,6 +15,12 @@ public class CreateRecruitmentRequestDTO {
     private String title;
     @NotNull
     private Integer quantity;
+
+    /**
+     * Hạn chót tuyển dụng. Không được nằm trong quá khứ.
+     */
+    private LocalDate deadline;
+
     private String reason;
     private BigDecimal salaryMin; // Chỉ có giá trị khi exceedBudget = true
     private BigDecimal salaryMax; // Chỉ có giá trị khi exceedBudget = true
